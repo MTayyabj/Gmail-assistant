@@ -133,15 +133,6 @@ export function Pricing() {
               )}
 
               <div className="relative p-8">
-                {plan.highlight && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    {/* <span className="inline-flex items-center gap-1.5 bg-brand text-white text-xs font-semibold px-4 py-1.5 rounded-full shadow-lg shadow-brand/30">
-                      <Zap className="h-3 w-3" fill="white" />
-                      Most Popular
-                    </span> */}
-                  </div>
-                )}
-
                 <div className="mb-8">
                   <h3 className="text-2xl font-bold text-content-main mb-2">{plan.name}</h3>
                   <p className="text-sm text-content-main/55">{plan.description}</p>

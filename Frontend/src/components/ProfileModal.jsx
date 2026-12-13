@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import { AppContent } from "../Context/AppContext";
+import { AppContent } from "../Context/app-context.js";
 import { X, User, Mail, FileText, LogOut, Pencil } from "lucide-react";
  
 const ProfileModal = ({ isOpen, onClose }) => {

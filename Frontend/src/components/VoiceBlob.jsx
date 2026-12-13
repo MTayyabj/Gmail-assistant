@@ -1,3 +1,5 @@
+// Used in JSX; ESLint core does not count JSX member expressions as variable references.
+// eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 
 export default function VoiceBlob({ isSpeaking }) {

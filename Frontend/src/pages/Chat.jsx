@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useRef, useContext } from 'react';
-import { AppContent } from "../Context/AppContext";
+import { AppContent } from "../Context/app-context.js";
 import { sendMessage } from "../api/chatApi";
 import { Send, Moon, Sun, Mail, HardDrive, User, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -60,12 +60,6 @@ function Chat() {
     try {
       const res = await sendMessage(trimmedInput);
       
-      // const botMessage = {
-      //   id: Date.now() + 1,
-      //   text: res.data?.reply || "I received your message but couldn't generate a text response.",
-      //   isUser: false,
-      // };
-
       const botReply = res?.data?.reply;
 
         const botMessage = {
@@ -77,8 +71,7 @@ function Chat() {
         };
 
       setMessages(prev => [...prev, botMessage]);
-    } catch (error) {
-      console.error("Chat Error:", error);
+    } catch {
       const errorMessage = {
         id: Date.now() + 1,
         text: "I'm having trouble connecting to the server. Please check your connection and try again.",

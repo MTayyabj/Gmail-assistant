@@ -1,6 +1,6 @@
 'use client';
 import React, { useContext, useState, useEffect } from "react";
-import { AppContent } from "../Context/AppContext";
+import { AppContent } from "../Context/app-context.js";
 import { motion, AnimatePresence } from 'framer-motion';
 import { User, Mail, Lock, LogOut, RefreshCw, CreditCard as Edit2, CircleCheck as CheckCircle2, CircleAlert as AlertCircle } from 'lucide-react';
 import axios from "axios";

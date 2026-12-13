@@ -4,7 +4,7 @@ import { useState, useEffect, useContext } from 'react';
 import { Zap, Menu, X } from 'lucide-react';
 import { ThemeToggle } from './theme-toggle';
 import { Link } from 'react-router-dom';
-import { AppContent } from '../Context/AppContext';
+import { AppContent } from '../Context/app-context.js';
 
 const navLinks = [
   { label: 'Features', href: '/#features' },
@@ -64,13 +64,6 @@ export function Navbar() {
             >
               Profile
             </a>
-            {/*
-            <a
-              href="/contacts"
-              className="text-sm font-medium text-content-main/70 hover:text-content-main transition-colors px-3 py-2"
-            >
-              Contacts
-            </a> */}
             <a
               href={primaryHref}
               className="inline-flex items-center gap-1.5 bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-all duration-200 shadow-md shadow-brand/25 hover:shadow-brand/40 hover:-translate-y-px"
@@ -106,20 +99,6 @@ export function Navbar() {
               </a>
             ))}
             <div className="pt-3 pb-1 flex flex-col gap-2">
-              {/* <a
-                href="/profile"
-                onClick={() => setMobileOpen(false)}
-                className="text-center text-sm font-medium text-content-main/70 py-2.5"
-              >
-                Profile
-              </a>
-              <a
-                href="/contacts"
-                onClick={() => setMobileOpen(false)}
-                className="text-center text-sm font-medium text-content-main/70 py-2.5"
-              >
-                Contacts
-              </a> */}
               <a
                 href={primaryHref}
                 onClick={() => setMobileOpen(false)}

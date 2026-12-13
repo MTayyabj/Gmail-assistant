@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useContext } from 'react';
-// import '../Hero/Hero.css'
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AppContent } from '../../Context/AppContext';
+import { AppContent } from '../../Context/app-context.js';
 import axios from 'axios';
 import { toast } from 'react-toastify';
  
@@ -46,8 +45,6 @@ export default function Login() {
         try {
             //PREVENT BROWSER FROM RELOADING
             e.preventDefault(); // <- you must get 'e' here
-                console.log(backendUrl);
-                
                  axios.defaults.withCredentials = true;
      
                 //MAKING API CALL 

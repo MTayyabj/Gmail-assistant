@@ -1,13 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import './ResetPassword.css';
 import { useState, useRef, useContext } from 'react';
-import { AppContent } from '../../Context/AppContext';
+import { AppContent } from '../../Context/app-context.js';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
 export default function ResetPassword() {
     const { backendUrl } = useContext(AppContent);
-    axios.defaults.withCredentials = true;
 
     const navigate = useNavigate();
     const [email, setEmail] = useState('');

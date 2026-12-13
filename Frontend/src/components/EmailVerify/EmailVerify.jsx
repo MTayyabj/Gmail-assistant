@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import { MailCheck, RefreshCcw } from "lucide-react";
-import { AppContent } from "../../Context/AppContext";
+import { AppContent } from "../../Context/app-context.js";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
@@ -31,13 +31,16 @@ const EmailVerify = () => {
   };
 
   const handlePaste = (e) => {
-    const paste = e.clipboardData.getData("text").replace(/\D/g, "");
-    const pasteArray = paste.split("");
+    e.preventDefault();
+    const pasteArray = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, inputRefs.current.length).split("");
     pasteArray.forEach((char, index) => {
       if (inputRefs.current[index]) {
         inputRefs.current[index].value = char;
       }
     });
+    if (pasteArray.length > 0) {
+      inputRefs.current[Math.min(pasteArray.length, inputRefs.current.length) - 1]?.focus();
+    }
   };
 
   const onSubmitHandler = async (e) => {
@@ -138,6 +141,7 @@ const EmailVerify = () => {
                     ref={(el) => (inputRefs.current[index] = el)}
                     onChange={(e) => handleInput(e, index)}
                     onKeyDown={(e) => handleKeyDown(e, index)}
+                    onPaste={handlePaste}
                     className="h-14 w-full rounded-2xl border border-border-subtle bg-background-secondary text-center text-2xl font-semibold text-content-main outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15 sm:h-16"
                   />
                 ))}
