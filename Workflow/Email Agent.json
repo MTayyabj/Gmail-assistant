@@ -1,0 +1,999 @@
+{
+  "name": "Email Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 📬 Email Agent Workflow\n### How it works:\n1. **Webhook** receives a POST request with `user_id` and `message`\n2. **Text Classifier** routes the intent to the correct branch\n3. Each branch handles: Send, Get One, Reply, Delete, Get Many\n\n### ⚠️ Credentials Required:\n- **Google Gemini API** → Add your Google PaLM/Gemini API key\n- **Gmail OAuth2** → Connect your Gmail account\n- **MongoDB** → Add your MongoDB connection string\n\n### 📩 Webhook Input Format (POST body):\n```json\n{\n  \"user_id\": \"your_user_id\",\n  \"message\": \"Send an email to John about the meeting\"\n}\n```",
+        "height": 340,
+        "width": 500
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "1100df73-ca77-4e18-9c1b-0c12885b6c5d",
+      "name": "📌 Instructions"
+    },
+    {
+      "parameters": {
+        "content": "## Branch 1: Send Email\nExtracts recipient name → Looks up contact in MongoDB → AI writes subject+body → Sends via Gmail",
+        "height": 100,
+        "width": 360,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "fb2c04d6-fd91-4a48-b41d-093edde95bae",
+      "name": "Note: Send"
+    },
+    {
+      "parameters": {
+        "content": "## Branch 2: Get One Message\nAI extracts message ID → Fetches from Gmail",
+        "height": 80,
+        "width": 360,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        544
+      ],
+      "typeVersion": 1,
+      "id": "ee384671-8503-4201-ad76-cdc041b3877e",
+      "name": "Note: Get One"
+    },
+    {
+      "parameters": {
+        "content": "## Branch 3: Reply to Message\nAI extracts context → Updates MongoDB → AI writes reply → Sends reply via Gmail",
+        "height": 90,
+        "width": 360,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        912
+      ],
+      "typeVersion": 1,
+      "id": "0a8ff215-6c1f-43e2-994c-275758c4770d",
+      "name": "Note: Reply"
+    },
+    {
+      "parameters": {
+        "content": "## Branch 4: Delete Message\nAI extracts message ID → Deletes via Gmail",
+        "height": 80,
+        "width": 360,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        1280
+      ],
+      "typeVersion": 1,
+      "id": "58f84f1d-09bb-4e49-afeb-4bb316044dd6",
+      "name": "Note: Delete"
+    },
+    {
+      "parameters": {
+        "content": "## Branch 5: Get Many Messages\nAI processes request → Fetches multiple emails from Gmail",
+        "height": 80,
+        "width": 360,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        1648
+      ],
+      "typeVersion": 1,
+      "id": "816f34ac-2bc9-4e1a-ad96-65d657b5e2b4",
+      "name": "Note: Get Many"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "email-agent",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        320
+      ],
+      "id": "e49a7e6d-58c9-4a14-8a90-3bdc8d8c2bc1",
+      "name": "📥 Webhook (Entry Point)",
+      "webhookId": "61d0cc6b-51b8-49d9-93e9-eedd51b23ab2"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        688
+      ],
+      "id": "26390d48-6218-408f-ab7f-114bf70d26fc",
+      "name": "Gemini (Classifier)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bjzTMNKVjdcVXJnI",
+          "name": "Google Gemini(PaLM) Api account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.body.message }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Send a message",
+              "description": "User wants to compose and send a new email to someone."
+            },
+            {
+              "category": "Get a message",
+              "description": "User wants to retrieve a specific email by ID."
+            },
+            {
+              "category": "Reply to a message",
+              "description": "User wants to reply to an existing email thread."
+            },
+            {
+              "category": "Delete a message",
+              "description": "User wants to delete or trash an email."
+            },
+            {
+              "category": "Get many messages",
+              "description": "User wants to list or retrieve multiple emails."
+            },
+            {
+              "category": "Action can't be done",
+              "description": "The requested action is not supported."
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        320
+      ],
+      "id": "f579d7a7-41f7-4350-8033-e30d787b6d4b",
+      "name": "🔀 Intent Classifier"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"message\": \"Sorry, I can only help with: sending, reading, replying to, deleting, or listing emails.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        800,
+        320
+      ],
+      "id": "a99b933c-641e-473e-9cee-5bc674511c55",
+      "name": "❌ Respond: Unsupported Action"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.body.message }}",
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"name\": \"\"\n}",
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm.\nExtract only the email recipient's full name from the user's message.\nReturn only the name field. If you cannot determine the recipient's name, return an empty string."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        1008,
+        144
+      ],
+      "id": "e78417a9-8119-4cdc-8529-416f3fb01e95",
+      "name": "📤 Extract Recipient Name"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        368
+      ],
+      "id": "e20fa386-5ef7-4b8e-a9db-029a30fa42cc",
+      "name": "Gemini (Send Extractor)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bjzTMNKVjdcVXJnI",
+          "name": "Google Gemini(PaLM) Api account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "contacts",
+        "options": {
+          "projection": "{\n  \"contacts.$\": 1,\n  \"_id\": 0\n}"
+        },
+        "query": "={\n  \"userId\": \"{{ $('📥 Webhook (Entry Point)').item.json.body.user_id }}\",\n  \"contacts.name\": \"{{ $json.output.name }}\"\n}"
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        144
+      ],
+      "id": "2269e925-e698-41c2-a88d-1e88bd415ddd",
+      "name": "🔍 Find Contact in MongoDB",
+      "credentials": {
+        "mongoDb": {
+          "id": "TgWQLN5rMcSsTcXp",
+          "name": "MongoDB account 2"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": false,\n  \"message\": \"Contact not found. Please check the recipient's name and try again.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1488,
+        288
+      ],
+      "id": "fc91e86c-a154-491f-8f3f-70f9cd63db8d",
+      "name": "❌ Respond: Contact Not Found"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('📥 Webhook (Entry Point)').item.json.body.message }}\n\nRecipient email: {{ $json.contacts[0].email }}",
+        "options": {
+          "systemMessage": "You are a professional email writing assistant.\nBased on the user's request, write a complete email.\nRespond ONLY with a JSON object in this exact format (no markdown, no extra text):\n{\n  \"subject\": \"Email subject here\",\n  \"body\": \"Full email body here\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1488,
+        144
+      ],
+      "id": "c7fee363-b9a1-4c8e-91fb-5d6bbcc6a10c",
+      "name": "✍️ AI: Compose Email"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        448
+      ],
+      "id": "317131e7-0f18-48c2-90ef-b1541da3a9b2",
+      "name": "Gemini (Compose)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bjzTMNKVjdcVXJnI",
+          "name": "Google Gemini(PaLM) Api account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('🔍 Find Contact in MongoDB').item.json.contacts[0].email }}",
+        "subject": "={{ $json.output.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.output.body }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1728,
+        144
+      ],
+      "id": "0fa8384a-a683-440a-aabf-ff4fdadfed61",
+      "name": "📨 Gmail: Send Email",
+      "webhookId": "5bc3dc29-a40d-49d5-9917-49958a5e3dff",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Cs8aYYY83JOdkiXO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"message\": \"Email sent successfully!\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1968,
+        144
+      ],
+      "id": "15015d84-7d3b-4dbe-8481-225c4b43ec6d",
+      "name": "✅ Respond: Email Sent"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('📥 Webhook (Entry Point)').item.json.body.message }}",
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"messageId\": \"\"\n}",
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm.\nExtract the Gmail message ID from the user's request.\nIf no ID is mentioned, return an empty string for messageId."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        1008,
+        592
+      ],
+      "id": "1962afdd-5c15-484b-8b3c-30a354c77fcb",
+      "name": "🔎 Extract Message ID (Get)"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        784
+      ],
+      "id": "fd70540f-35ab-4544-8a53-56dc82978eca",
+      "name": "Gemini (Get Extractor)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bjzTMNKVjdcVXJnI",
+          "name": "Google Gemini(PaLM) Api account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.output.messageId }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        592
+      ],
+      "id": "f165392a-abe7-4747-a940-9306f2e0531e",
+      "name": "📩 Gmail: Get Message",
+      "webhookId": "c24b2e4d-8b1a-4f4f-a2e6-e5b4d66a66b0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Cs8aYYY83JOdkiXO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"message\": {{ JSON.stringify($json) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1488,
+        592
+      ],
+      "id": "5dd273ed-7d42-4f6a-97e8-6aa2dbff08d4",
+      "name": "✅ Respond: Got Message"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('📥 Webhook (Entry Point)').item.json.body.message }}",
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"messageId\": \"\",\n  \"context\": \"\"\n}",
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm.\nExtract the Gmail message ID and any relevant context (topic, tone, instructions) from the user's message for writing a reply."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        1008,
+        960
+      ],
+      "id": "2f4b49ff-2f2d-450b-a512-d80f34436546",
+      "name": "📝 Extract Reply Info"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        1152
+      ],
+      "id": "f17c029e-04dc-4041-a3dc-f1cb88706436",
+      "name": "Gemini (Reply Extractor)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bjzTMNKVjdcVXJnI",
+          "name": "Google Gemini(PaLM) Api account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('📥 Webhook (Entry Point)').item.json.body.message }}\n\nContext extracted: {{ $json.output.context }}",
+        "options": {
+          "systemMessage": "You are a professional email reply assistant.\nWrite a clear, polite, and professional email reply.\nMatch the sender's tone while remaining professional.\nKeep it concise but informative.\n\nRespond ONLY with a JSON object in this exact format:\n{\n  \"replyBody\": \"Your full reply text here\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1248,
+        960
+      ],
+      "id": "8c9cddfc-0b9c-44f5-a594-754d656fc06b",
+      "name": "✍️ AI: Write Reply"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        1152
+      ],
+      "id": "ead43087-1683-4ae1-aeef-cbc767ce6450",
+      "name": "Gemini (Reply Writer)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bjzTMNKVjdcVXJnI",
+          "name": "Google Gemini(PaLM) Api account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('📝 Extract Reply Info').item.json.output.messageId }}",
+        "message": "={{ $json.output.replyBody }}",
+        "options": {
+          "replyToSenderOnly": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        960
+      ],
+      "id": "396a78dd-26eb-4f6a-a7c1-eb22bad79bb9",
+      "name": "↩️ Gmail: Send Reply",
+      "webhookId": "d0a4f5bc-3ac9-4669-910f-2d37aa80c7bd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Cs8aYYY83JOdkiXO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"message\": \"Reply sent successfully!\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1728,
+        960
+      ],
+      "id": "6cbc0fc2-e2b1-4d11-8bab-1b9ce81505ed",
+      "name": "✅ Respond: Reply Sent"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('📥 Webhook (Entry Point)').item.json.body.message }}",
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"messageId\": \"\"\n}",
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm.\nExtract the Gmail message ID that the user wants to delete from their message."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        1008,
+        1344
+      ],
+      "id": "ad84aed7-1cf0-4f1d-90e8-355688647009",
+      "name": "🗑️ Extract Delete Message ID"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        1552
+      ],
+      "id": "a20a9ce0-c221-4f2b-bfd3-154d16b3fbf2",
+      "name": "Gemini (Delete Extractor)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bjzTMNKVjdcVXJnI",
+          "name": "Google Gemini(PaLM) Api account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "messageId": "={{ $json.output.messageId }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        1344
+      ],
+      "id": "55572b4f-c853-4b33-9c6c-c713d47b6cd6",
+      "name": "🗑️ Gmail: Delete Message",
+      "webhookId": "75e609bb-dedb-4e63-b10e-2965bceb1eab",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Cs8aYYY83JOdkiXO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"message\": \"Email deleted successfully!\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1488,
+        1344
+      ],
+      "id": "d162f66d-16f5-46d8-8370-08fddafa929f",
+      "name": "✅ Respond: Deleted"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('📥 Webhook (Entry Point)').item.json.body.message }}",
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"maxResults\": 10,\n  \"query\": \"\"\n}",
+        "options": {
+          "systemPromptTemplate": "You are an expert extraction algorithm.\nExtract from the user's message:\n- maxResults: how many emails they want (default 10 if not specified)\n- query: any Gmail search filter they mentioned (e.g. 'from:boss@company.com', 'subject:invoice', 'is:unread')"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        1008,
+        1728
+      ],
+      "id": "db7fc461-502c-42b9-91aa-1b2ac70b721e",
+      "name": "📋 Extract List Parameters"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        1920
+      ],
+      "id": "b73b36d5-c8d0-4ce5-b6a8-db7aa96ad97a",
+      "name": "Gemini (List Extractor)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bjzTMNKVjdcVXJnI",
+          "name": "Google Gemini(PaLM) Api account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": "={{ $json.output.maxResults || 10 }}",
+        "filters": {
+          "q": "={{ $json.output.query || '' }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        1728
+      ],
+      "id": "761513e3-34bf-4f69-964f-2d17127b05a7",
+      "name": "📬 Gmail: Get Many Messages",
+      "webhookId": "20c1b1cc-47ee-467d-acd9-954402aaa922",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Cs8aYYY83JOdkiXO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"count\": {{ $input.all().length }},\n  \"messages\": {{ JSON.stringify($input.all().map(i => ({ id: i.json.id, subject: i.json.subject, from: i.json.from, date: i.json.date }))) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1488,
+        1728
+      ],
+      "id": "8776ac31-be8e-40a4-8a85-6d8cdec828c9",
+      "name": "✅ Respond: Got Messages"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "📥 Webhook (Entry Point)": {
+      "main": [
+        [
+          {
+            "node": "🔀 Intent Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (Classifier)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🔀 Intent Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Intent Classifier": {
+      "main": [
+        [
+          {
+            "node": "📤 Extract Recipient Name",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🔎 Extract Message ID (Get)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📝 Extract Reply Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🗑️ Extract Delete Message ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📋 Extract List Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "❌ Respond: Unsupported Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (Send Extractor)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "📤 Extract Recipient Name",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📤 Extract Recipient Name": {
+      "main": [
+        [
+          {
+            "node": "🔍 Find Contact in MongoDB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 Find Contact in MongoDB": {
+      "main": [
+        [
+          {
+            "node": "✍️ AI: Compose Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "❌ Respond: Contact Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (Compose)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "✍️ AI: Compose Email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✍️ AI: Compose Email": {
+      "main": [
+        [
+          {
+            "node": "📨 Gmail: Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📨 Gmail: Send Email": {
+      "main": [
+        [
+          {
+            "node": "✅ Respond: Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (Get Extractor)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🔎 Extract Message ID (Get)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔎 Extract Message ID (Get)": {
+      "main": [
+        [
+          {
+            "node": "📩 Gmail: Get Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📩 Gmail: Get Message": {
+      "main": [
+        [
+          {
+            "node": "✅ Respond: Got Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (Reply Extractor)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "📝 Extract Reply Info",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Extract Reply Info": {
+      "main": [
+        [
+          {
+            "node": "✍️ AI: Write Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (Reply Writer)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "✍️ AI: Write Reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✍️ AI: Write Reply": {
+      "main": [
+        [
+          {
+            "node": "↩️ Gmail: Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "↩️ Gmail: Send Reply": {
+      "main": [
+        [
+          {
+            "node": "✅ Respond: Reply Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (Delete Extractor)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🗑️ Extract Delete Message ID",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🗑️ Extract Delete Message ID": {
+      "main": [
+        [
+          {
+            "node": "🗑️ Gmail: Delete Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🗑️ Gmail: Delete Message": {
+      "main": [
+        [
+          {
+            "node": "✅ Respond: Deleted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (List Extractor)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "📋 Extract List Parameters",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📋 Extract List Parameters": {
+      "main": [
+        [
+          {
+            "node": "📬 Gmail: Get Many Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📬 Gmail: Get Many Messages": {
+      "main": [
+        [
+          {
+            "node": "✅ Respond: Got Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4599f6b0-4bd3-486f-bb24-e2ddfe74fa54",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "131942c5e7283037b5e9cbafc5cc6a87639c444000dd5a5c99298c2e82ad3fc1"
+  },
+  "id": "TOFjFA9ZpHD6JQAJ",
+  "tags": []
+}
